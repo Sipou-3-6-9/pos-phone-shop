@@ -1,16 +1,22 @@
 package com.pos.pos_phoneshope.service.impl;
 
 import com.pos.pos_phoneshope.entity.Brand;
-import com.pos.pos_phoneshope.exception.ApiException;
 import com.pos.pos_phoneshope.exception.ResourceNotFoundException;
 import com.pos.pos_phoneshope.repository.BrandRepository;
 import com.pos.pos_phoneshope.service.BrandService;
+import com.pos.pos_phoneshope.specification.BrandFilter;
+import com.pos.pos_phoneshope.specification.BrandSpec;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 
-import java.util.Optional;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class BrandServiceImpl implements BrandService {
@@ -43,5 +49,37 @@ public class BrandServiceImpl implements BrandService {
         Brand brand = getById(id);
         brand.setName(brandUpdate.getName());//@TODO improve update
         return brandRepository.save(brand);
+    }
+
+
+//    @Override
+//    public List<Brand> getAll() {
+//        return brandRepository.findAll();
+//    }
+
+//    @Override
+//    public List<Brand> getAll(String name) {
+////        return brandRepository.findByNameLike("%"+name+"%");
+//        return brandRepository.findByNameContaining(name);
+//    }
+    @Override
+    public List<Brand> getAll(Map<String, String> params) {
+
+        BrandFilter brandFilter = new BrandFilter();
+
+        if(params.containsKey("name")){
+            String name = params.get("name");
+            brandFilter.setName(name);
+        }
+
+        if(params.containsKey("id")){
+            String id = params.get("id");
+            brandFilter.setId(Integer.parseInt(id));
+        }
+
+        BrandSpec brandSpec = new BrandSpec(brandFilter);
+
+        return brandRepository.findAll(brandSpec);
+
     }
 }
